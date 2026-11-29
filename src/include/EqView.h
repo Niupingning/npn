@@ -74,6 +74,9 @@ public:
 	 */
 	virtual void EqOnClick(CUIWndMng* pUI, long nWndId, long nCtrlId, int nBtState);
 
+	// 抬起落定后，按框架游标坐标回写 Fader/Balance（拖动/直接点位置共用）
+	void EqOnCursorUp();
+
 	void EqAttachController(IVIController* pController)
 	{
 		if(pController == NULL)

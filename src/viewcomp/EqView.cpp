@@ -71,6 +71,8 @@ EqView::EqView(ViewBase* p_ViewBase)
 	, m_ConfigHelper(NULL)
 	, m_nspeaker(-1)
 {
+   m_AudioControl = FyAudioControl::getInstance();
+   m_ConfigHelper = ConfigHelper::getInstance();
    m_nEqData = &EqData::GetInstance();
    InitAudioConfig();
 }
@@ -2998,6 +3000,100 @@ void EqView::EqOnComponent(CUIWndMng *pUI, PWINDOW_INFO pInfo)
 	//int nCtrlID = pInfo->nCtrlID;
 	//int nStatus = pInfo->nOperationStatus;
 	//int nWndType = pInfo->nInfoType;
+}
+
+void EqView::EqOnCursorUp()
+{
+	LOGDBG("EqOnCursorUp enter");
+	CUIWndMgrWrapper *pUIMgr = GetViewBase()->GetUIWndMgrWrapper();
+	if (NULL == pUIMgr)
+	{
+		LOGERR("pUIMgr is NULL");
+		return;
+	}
+	LOGDBG("CursorUp step1 pUIMgr=%p", (void*)pUIMgr);
+
+	if (NULL == m_AudioControl || NULL == m_ConfigHelper)
+	{
+		LOGDBG("CursorUp step2 NULL audio=%p conf=%p",
+		       (void*)m_AudioControl, (void*)m_ConfigHelper);
+		return;
+	}
+	LOGDBG("CursorUp step2 audio=%p conf=%p",
+	       (void*)m_AudioControl, (void*)m_ConfigHelper);
+
+	GUI_LONG nCx = 0;
+	GUI_LONG nCy = 0;
+	pUIMgr->GetUIAnalysisObj()->GetCursorPos(
+		UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_CURSOR, &nCx, &nCy);
+	LOGDBG("CursorUp step3 cx=%ld cy=%ld", (long)nCx, (long)nCy);
+
+	// 与按钮路径 SetCursorPos(x=balance+15, y=fade+15) 互逆
+	int nBalance = (int)nCx - 15;
+	int nFade    = (int)nCy - 15;
+
+	if (nFade    < -15) { nFade    = -15; }
+	if (nFade    >  15) { nFade    =  15; }
+	if (nBalance < -15) { nBalance = -15; }
+	if (nBalance >  15) { nBalance =  15; }
+
+	LOGDBG("CursorUp step4 before save fade=%d balance=%d", nFade, nBalance);
+
+	wchar_t text1[16] = {0};
+	wchar_t text2[16] = {0};
+
+	// 前后（fade）：正=前，负=后
+	if (nFade > 0)
+	{
+		swprintf(text1,16, L"%d", nFade);
+		swprintf(text2,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_FRONT_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_REAR_VALUE, text2);
+	}
+	else if (nFade < 0)
+	{
+		swprintf(text1,16, L"%d", abs(nFade));
+		swprintf(text2,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_REAR_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_FRONT_VALUE, text2);
+	}
+	else
+	{
+		swprintf(text1,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_FRONT_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_REAR_VALUE, text1);
+	}
+
+	// 左右（balance）：正=右，负=左
+	if (nBalance > 0)
+	{
+		swprintf(text1,16, L"%d", nBalance);
+		swprintf(text2,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_RIGHT_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_LEFT_VALUE, text2);
+	}
+	else if (nBalance < 0)
+	{
+		swprintf(text1,16, L"%d", abs(nBalance));
+		swprintf(text2,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_LEFT_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_RIGHT_VALUE, text2);
+	}
+	else
+	{
+		swprintf(text1,16, L"%d", 0);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_RIGHT_VALUE, text1);
+		pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_LEFT_VALUE, text1);
+	}
+
+	// 回写框架游标位置（钳位后的坐标，保证画面与数值一致）
+	pUIMgr->GetUIAnalysisObj()->SetCursorPos(
+		UIID_WNDID_AUDIOBOOST, UIID_GROUP_FADER_CURSOR, nBalance + 15, nFade + 15);
+
+	// 保存配置 + 下发声道增益（与四个方向按钮同一套接口）
+	m_AudioControl->setFadeBalance(nFade, nBalance);
+
+	LOGDBG("EqOnCursorUp fade=%d balance=%d", nFade, nBalance);
 }
 
 void EqView::EqOnListInfoMessage(CUIWndMng *pUI, int nWndId, int nCtrlId, PLIST_INFO pInfo)

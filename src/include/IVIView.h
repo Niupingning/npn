@@ -183,13 +183,13 @@ private:
 
 	void SendVrKeyEvent(int nEvent);   // VR键→AA/CP：1=按下（长按/抬起预留）
 	void RaiseCpaaFront(int nAppType); // VR拉起：把连着的 AA/CP 抬到前台
-	void LeaveToHome();                // home硬按键
 private:
 	IVIController* m_ViewController;
 
 	int m_nCurrWnd;
 	int m_nLastWnd;
 	bool m_bClosingSplit = false;
+	bool m_bFaderCursorHit = false;  // 本次触摸是否点中 Fader/Balance 圆点
 	int m_nSplitRepaintCnt = 0;      // 分屏补画剩余次数
 	int m_nSplitFixCnt = 0;          // 分屏看护连续抬层次数（防止无限抬层闪烁）
 	MutexLock m_MutexSelfCheck;

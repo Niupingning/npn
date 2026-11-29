@@ -1116,6 +1116,22 @@ bool HomeDataPacket::HandleCarPlayData(T_STR_DATA_PACKET tPacket, T_APP_MSG& msg
 						mData.SaveINTData(INT_CP_LINK_VALID, 1);
 						LOGDBG("CPLinkValid:1 by pending");
 					}
+					else if (1 != nPrevCPValid)
+					{
+						int nShow = 0;
+						int nLoad = 0;
+						mData.GetINTData(INT_CARPLAYSHOWSTATUS, nShow);
+						mData.GetINTData(INT_MODILERESOURCE_LOAD_CP, nLoad);
+						if ((1 == nShow) || (1 == nLoad))
+						{
+							mData.SaveINTData(INT_CP_LINK_VALID, 1);
+							LOGDBG("CPLinkValid:1 by evidence show=%d load=%d", nShow, nLoad);
+						}
+						else
+						{
+							LOGDBG("CPLinkValid:keep 0, no evidence show=%d load=%d", nShow, nLoad);
+						}
+					}
 				}
 				else
 				{
@@ -1162,6 +1178,7 @@ bool HomeDataPacket::HandleCarPlayData(T_STR_DATA_PACKET tPacket, T_APP_MSG& msg
 				if(tPacket.Buf[0] == 1)
 				{
 					mData.SaveINTData(INT_MODILERESOURCE_CP,1);
+					mData.SaveINTData(INT_MODILERESOURCE_LOAD_CP,0);
 				}
 				msg.Message = MOBILE_VMSG_MODILERESOURCE_RELEASE_CPAA;
 				bRet = true;
