@@ -109,7 +109,7 @@ bool HomeView::Update_CP_Show(T_APP_MSG* msg)
 		int nCurWnd = ((IVIView*)GetViewBase())->GetCurrWnd();
 		if((nCurWnd == UIID_WNDID_AVM) || (nCurWnd == UIID_WNDID_BLACK))
 		{
-			GetViewBase()->ShowWnd(UIID_WNDID_SPLIT, false);
+			//GetViewBase()->ShowWnd(UIID_WNDID_SPLIT, false);
 			GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
 		}
 		else if (UIID_WNDID_MAIN != nCurWnd)
@@ -132,7 +132,7 @@ bool HomeView::Update_CP_Show(T_APP_MSG* msg)
 			((IVIView*)GetViewBase())->OnHandle_Source(nCurSource);
 			((IVIView*)GetViewBase())->Save_CurSource(IVI_SOURCE_CPAA);
 		}
-		GetViewBase()->ShowWnd(UIID_WNDID_BLACK, true);
+		//GetViewBase()->ShowWnd(UIID_WNDID_BLACK, true);
 
 		HomeData &mData = HomeData::GetInstance();
 		int nAppStatus = APP_STATUS_NO;
@@ -433,8 +433,8 @@ void HomeView::OnTimer(uint32_t id)
 				// CloseSplitWnd 只在当前是分屏窗时才会动作，全屏黑屏要自己收
 				if ((UIID_WNDID_BLACK == nCurWnd) || (UIID_WNDID_SPLIT == nCurWnd))
 				{
-					GetViewBase()->ShowWnd(UIID_WNDID_SPLIT, false);
-					GetViewBase()->ShowWnd(UIID_WNDID_BLACK, false);
+					//GetViewBase()->ShowWnd(UIID_WNDID_SPLIT, false);
+					//GetViewBase()->ShowWnd(UIID_WNDID_BLACK, false);
 					GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
 					pView->SetVideoLayerVisible(true);
 				}
@@ -547,7 +547,7 @@ void HomeView::HomeUpdateHomeContenInfo(const int nCtrlId, const int nBtStat, co
 				if(!m_bAvmStart)
 				{
 					KillTimer(TIMERID_AVM_SIGN);
-					SetTimer(TIMERID_AVM_SIGN,2000);
+					SetTimer(TIMERID_AVM_SIGN,7000);
 					m_bAvmStart = true;
 					OnStart_AVM();
 				}

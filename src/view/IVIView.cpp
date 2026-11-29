@@ -698,7 +698,7 @@ void IVIView::OnTimer(uint32_t id)
 				if (m_nSplitFixCnt < 5)
 				{
 					++m_nSplitFixCnt;
-					ShowWnd(UIID_WNDID_SPLIT, false);
+					//ShowWnd(UIID_WNDID_SPLIT, false);
 					ShowWnd(UIID_WNDID_SPLIT, true);
 				}
 				pUI->drawAllItem(rc);
@@ -742,8 +742,8 @@ void IVIView::OnSplitScreenChange(int nSplit, int nAppType)
 
 			// 立即画之外再连补几次，避免窗口还没 map 完时这一帧被丢掉
 			m_nSplitRepaintCnt = 6;
-			KillTimer(TIMERID_SPLIT_REPAINT);
-			SetTimer(TIMERID_SPLIT_REPAINT, 200);
+			//KillTimer(TIMERID_SPLIT_REPAINT);
+			//SetTimer(TIMERID_SPLIT_REPAINT, 200);
 		}
 	}
 }
@@ -868,6 +868,10 @@ void IVIView::OnHandleKey(T_APP_MSG *msg)
 		{
 			case 1:
 			{
+				//通知AA和CP在后台
+				m_ViewController->SendAndroidautoData(APP_APPSERVICE_OPENAA_TYPE,0);
+				m_ViewController->SendCarPlayData(APP_APPSERVICE_OPENCARPLAY_TYPE,0);
+				
 				//主界面
 				ShowWnd(UIID_WNDID_MAIN, true);
 			}
@@ -993,13 +997,13 @@ void IVIView::OnHandle_PopAudio(int nToWard)
 
 		//更新UI
 		wchar_t wszBuf[TEXT_BUF_LEN] = {0};
-		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nBtVolume);
+		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nMedioVolume);
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_VALUE, wszBuf); 
 
-		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Talking");
+		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Main");
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_SURCE_NAME, wszBuf);
 
-		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nBtVolume-1);
+		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nMedioVolume-1);
 	}
 	else
 	{
@@ -1037,10 +1041,9 @@ void IVIView::OnHandle_PopAudio(int nToWard)
 		//更新UI
 		wchar_t wszBuf[TEXT_BUF_LEN] = {0};
 		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nMedioVolume);
-
-		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Main");
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_SURCE_NAME, wszBuf);
 
+		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Main");
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_VALUE, wszBuf); 
 		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nMedioVolume-1);
 	}
@@ -1470,11 +1473,13 @@ void IVIView::ShowSplitWnd(bool bSplit)
 	LOGFILE("ShowSplitWnd bSplit=%d curWnd=%ld", bSplit, nTopWnd);
     if (bSplit)
     {
-		SetVideoLayerVisible(false);
+		SetVideoLayerVisible(true);
+		/*
 		if ((NULL != pUI) && (UIID_WNDID_SPLIT != pUI->GetCurWndID()))
 		{
 			ShowWnd(UIID_WNDID_SPLIT, false);
 		}
+		*/
 		ShowWnd(UIID_WNDID_SPLIT, true);
 
 		// 立即画一次（大多数情况够用）
@@ -1483,24 +1488,24 @@ void IVIView::ShowSplitWnd(bool bSplit)
 
 		// 再连补几次，覆盖窗口 map / 视频层 resize 的不同耗时
 		m_nSplitRepaintCnt = 6;
-		KillTimer(TIMERID_SPLIT_REPAINT);
-		SetTimer(TIMERID_SPLIT_REPAINT, 300);
+		//KillTimer(TIMERID_SPLIT_REPAINT);
+		//SetTimer(TIMERID_SPLIT_REPAINT, 300);
 
 		// 启动分屏看护：如果30被13等窗口盖住，自动重新抬层
 		m_nSplitFixCnt = 0;
-		KillTimer(TIMERID_SPLIT_WATCHDOG);
-		SetTimer(TIMERID_SPLIT_WATCHDOG, 500);
+		//KillTimer(TIMERID_SPLIT_WATCHDOG);
+		//SetTimer(TIMERID_SPLIT_WATCHDOG, 500);
     }
     else
     {
-        ShowWnd(UIID_WNDID_SPLIT, false);
+        //ShowWnd(UIID_WNDID_SPLIT, false);
         ShowWnd(UIID_WNDID_BLACK, true);
 		SetVideoLayerVisible(true);
         DrawAllItem();
 
         // 退出分屏，停掉补画和看护
-        KillTimer(TIMERID_SPLIT_REPAINT);
-        KillTimer(TIMERID_SPLIT_WATCHDOG);
+        //KillTimer(TIMERID_SPLIT_REPAINT);
+        //KillTimer(TIMERID_SPLIT_WATCHDOG);
         m_nSplitRepaintCnt = 0;
     }
 }
@@ -1538,8 +1543,12 @@ void IVIView::CloseSplitWnd()
 		return;
 	}
 
-	ShowWnd(UIID_WNDID_SPLIT, false);   // 先藏分屏
-	ShowWnd(UIID_WNDID_MAIN, true);     // 回主界面，顺带盖掉卡片残影
+	//ShowWnd(UIID_WNDID_SPLIT, false);   // 先藏分屏
+	if((UIID_WNDID_SPLIT == GetCurrWnd()) || (UIID_WNDID_BLACK == GetCurrWnd()))
+	{
+		ShowWnd(UIID_WNDID_MAIN, true);     // 回主界面，顺带盖掉卡片残影
+	}
+
 	SetVideoLayerVisible(true);
 	DrawAllItem();
 

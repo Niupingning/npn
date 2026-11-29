@@ -279,7 +279,7 @@ bool MediaView::OnHandle_Mount(T_APP_MSG* msg)
 
 		// 后台扫描文件，扫描完成后进媒体页由 OnMedia_WinShow 决定显示播放页还是无媒体页
 		KillTimer(TIMER_SEARCH_FILES);
-		SetTimer(TIMER_SEARCH_FILES, 1000);
+		SetTimer(TIMER_SEARCH_FILES, 2000);
 	}
 
 	return bRet;
@@ -1640,6 +1640,7 @@ void MediaView::OnClick_AudioPlayWnd(const int nCtrlId, const int nBtStat, const
 		}
 		break;
 		case UUID_PLAY_SOURCE:
+		case UIID_PUBLIC_CLOSE_BIN:
 		{
 			GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
 		}
@@ -1955,6 +1956,14 @@ void MediaView::MediaUpdateHomeContenInfo(long nWndId,const int nCtrlId, const i
 		{
 			//播放窗口
 			OnClick_VideoPlayWnd(nCtrlId,nBtStat,nShow);
+		}
+		break;
+		case UIID_WNDID_MEDIA_LOADING:
+		{
+			if(UIID_PUBLIC_CLOSE_BIN == nCtrlId)
+			{
+				GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+			}
 		}
 		break;
 		default:
