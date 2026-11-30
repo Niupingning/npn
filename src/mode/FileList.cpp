@@ -548,7 +548,7 @@ int CFileList::GetPlayPrev(const char *pPlayFile,int nPlayType,int nPlayMode,Ele
 				{
 					nPrevPlay = i - 1;
 
-					if(nPrevPlay <= 0)
+					if(nPrevPlay < 0)
 					{
 						nPrevPlay = nSum - 1;
 					}
@@ -581,11 +581,6 @@ int CFileList::GetPlayPrev(const char *pPlayFile,int nPlayType,int nPlayMode,Ele
 				if(0 == strcmp(pPlayFile,m_VideoFileList[i].m_sFilePath))
 				{
 					nPrevPlay = i;
-
-					if(nPrevPlay <= 0)
-					{
-						nPrevPlay = nSum - 1;
-					}
 					Ele = m_VideoFileList[nPrevPlay];
 					nRet = nPrevPlay;
 					break;
