@@ -582,11 +582,31 @@ bool BTView::UpdateBTConnectSts(T_APP_MSG* msg)
 	}
 	else
 	{
-		// R8：蓝牙断开 → 通话/响铃/拨号界面整体复位，然后回主界面
 		LOGDBG("BT disconnected, reset call UI, prev m_nCallStatus=%d", m_nCallStatus);
 		ResetCallUI();
 		//GetViewBase()->ShowWnd(UIID_WNDID_BT_PHONE, false);
-		GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+		//GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+		HomeData &mHData = HomeData::GetInstance();
+		int nCurrWnd = mHData.GetCurrWnd();
+		if (UIID_WNDID_BT_MUSIC == nCurrWnd)
+		{
+			OnBtMusic_WinShow();
+		}
+		else if (UIID_WNDID_BT_PHONE == nCurrWnd)
+		{
+			OnBtCall_WinShow();
+		}
+		else if (UIID_WNDID_BT_PAIRREQ == nCurrWnd)
+		{
+			if (2 == m_nBTAppType)
+			{
+				OnBtCall_WinShow();
+			}
+			else
+			{
+				OnBtMusic_WinShow();
+			}
+		}
 	}
 
 	return true;
