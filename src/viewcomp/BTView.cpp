@@ -987,7 +987,33 @@ void BTView::BTInitPhoneWorkWnd()
 		char bt_device_name[BT_MAX_LOCAL_NAME_LENGTH] = {"pioneer"};
 		mData.GetBtDeviceName(bt_device_name);
 
-		pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_APPTOPBAR_DEVICENAME, true);
+		/* 进页时按当前页签摆正页面和设备名：通话记录页不显示设备名，避免回主页再进来时设备名压到通话记录 */
+		bool bShowDevName = true;
+
+		if (BTCALL_STATE_IDLE == m_nCallStatus)
+		{
+			if (2 == m_nTabStatus)          // 通话记录
+			{
+				bShowDevName = false;
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,false);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,false);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLRECORD_ALL,true);
+			}
+			else if (1 == m_nTabStatus)     // 通讯录
+			{
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,false);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,true);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLRECORD_ALL,false);
+			}
+			else                            // 拨号
+			{
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,true);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,false);
+				pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLRECORD_ALL,false);
+			}
+		}
+
+		pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_APPTOPBAR_DEVICENAME, bShowDevName);
 
 		if(strlen(bt_device_name) > 0)
 		{
