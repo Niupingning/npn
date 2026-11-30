@@ -997,13 +997,13 @@ void IVIView::OnHandle_PopAudio(int nToWard)
 
 		//更新UI
 		wchar_t wszBuf[TEXT_BUF_LEN] = {0};
-		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nMedioVolume);
+		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nBtVolume);
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_VALUE, wszBuf); 
 
-		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Main");
+		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Talking");
 		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_SURCE_NAME, wszBuf);
 
-		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nMedioVolume-1);
+		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nBtVolume-1);
 	}
 	else
 	{
@@ -1041,10 +1041,11 @@ void IVIView::OnHandle_PopAudio(int nToWard)
 		//更新UI
 		wchar_t wszBuf[TEXT_BUF_LEN] = {0};
 		swprintf(wszBuf, TEXT_BUF_LEN, L"%d", nMedioVolume);
-		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_SURCE_NAME, wszBuf);
+		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_VALUE, wszBuf); 
 
 		swprintf(wszBuf, TEXT_BUF_LEN, L"%s", "Main");
-		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_VALUE, wszBuf); 
+		pUIAnalysis->SetItemText(nCurWnd, UIID_PUBLIC_AUIDO_POP_SURCE_NAME, wszBuf);
+
 		pUIAnalysis->SetProgressItemValues(nCurWnd, UIID_PUBLIC_AUIDO_POP_BAR, 39, nMedioVolume-1);
 	}
 

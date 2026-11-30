@@ -107,7 +107,7 @@ bool HomeView::Update_CP_Show(T_APP_MSG* msg)
 	if(UIID_WNDID_MAIN == msg->Param0)
 	{
 		int nCurWnd = ((IVIView*)GetViewBase())->GetCurrWnd();
-		if((nCurWnd == UIID_WNDID_AVM) || (nCurWnd == UIID_WNDID_BLACK))
+		if((nCurWnd == UIID_WNDID_SPLIT) || (nCurWnd == UIID_WNDID_BLACK))
 		{
 			//GetViewBase()->ShowWnd(UIID_WNDID_SPLIT, false);
 			GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
