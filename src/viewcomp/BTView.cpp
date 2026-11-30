@@ -586,7 +586,7 @@ bool BTView::UpdateBTConnectSts(T_APP_MSG* msg)
 		LOGDBG("BT disconnected, reset call UI, prev m_nCallStatus=%d", m_nCallStatus);
 		ResetCallUI();
 		//GetViewBase()->ShowWnd(UIID_WNDID_BT_PHONE, false);
-		//GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+		GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
 	}
 
 	return true;
