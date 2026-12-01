@@ -1593,6 +1593,8 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 	*/
 	char out_str[128] = {0};
 	size_t out_len = 128;
+	char name_out[128] = {0};
+	size_t name_len = 128;
 
 	wchar_t strTempInput[TEXT_BUF_LEN] = {0};
 	int nPrevCallStatus = m_nCallStatus;
@@ -1638,8 +1640,8 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_DIALBUTTON,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,false);
 
-			ConverDecode(call_info.Name,out_str,out_len);
-			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_COMECALL_ADDRESSNAME, (wchar_t*)out_str);
+			ConverDecode(call_info.Name,name_out,name_len);
+			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_COMECALL_ADDRESSNAME, (wchar_t*)name_out);
 			memset(out_str, 0, 128);
 			ConverDecode(call_info.PhoneNum,out_str,out_len);
 			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_COMECALL_PHONENUMBER, (wchar_t*)out_str);
@@ -1683,8 +1685,8 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,false);
 
 					
-			ConverDecode(call_info.Name,out_str,out_len);
-			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_CALLING_ADDRESSNAME, (wchar_t*)out_str);
+			ConverDecode(call_info.Name,name_out,name_len);
+			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_CALLING_ADDRESSNAME, (wchar_t*)name_out);
 			memset(out_str, 0, 128);
 			ConverDecode(call_info.PhoneNum,out_str,out_len);
 			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_CALLING_PHONENUMBER, (wchar_t*)out_str);
