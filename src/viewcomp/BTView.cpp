@@ -1596,6 +1596,30 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 	char name_out[128] = {0};
 	size_t name_len = 128;
 
+	// 未存过的联系人：服务端把号码填进了 Name 字段，这里统一显示 Unknown
+	char *pShowName = call_info.Name;
+	{
+		int nDigit = 0;
+		bool bNumberLike = (call_info.Name[0] != '\0');
+		for (int i = 0; call_info.Name[i] != '\0'; i++)
+		{
+			char c = call_info.Name[i];
+			if (c >= '0' && c <= '9')
+			{
+				nDigit++;
+			}
+			else if (c != '+' && c != '-' && c != ' ' && c != '(' && c != ')')
+			{
+				bNumberLike = false;
+			}
+		}
+		if ((call_info.Name[0] == '\0') || (bNumberLike && nDigit >= 7))
+		{
+			pShowName = (char *)"Unknown";
+		}
+		LOGDBG("call name=[%s], show name=[%s]", call_info.Name, pShowName);
+	}
+
 	wchar_t strTempInput[TEXT_BUF_LEN] = {0};
 	int nPrevCallStatus = m_nCallStatus;
 	LOGDBG("UpdateBTCallInfo prev=%d, cur=%d", nPrevCallStatus, call_status);
@@ -1640,7 +1664,7 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_DIALBUTTON,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,false);
 
-			ConverDecode(call_info.Name,name_out,name_len);
+			ConverDecode(pShowName,name_out,name_len);
 			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_COMECALL_ADDRESSNAME, (wchar_t*)name_out);
 			memset(out_str, 0, 128);
 			ConverDecode(call_info.PhoneNum,out_str,out_len);
@@ -1685,7 +1709,7 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,false);
 
 					
-			ConverDecode(call_info.Name,name_out,name_len);
+			ConverDecode(pShowName,name_out,name_len);
 			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_CALLING_ADDRESSNAME, (wchar_t*)name_out);
 			memset(out_str, 0, 128);
 			ConverDecode(call_info.PhoneNum,out_str,out_len);
