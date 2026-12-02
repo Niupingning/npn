@@ -472,6 +472,7 @@ void IVIView::OnClick(CUIWndMng* pUI, long nWndId, long nCtrlId, int nBtState)
 		case UIID_WNDID_MEDIA_AUDIO_PLAY:
 		case UIID_WNDID_MEDIA_AUDIO_LIST:
 		case UIID_WNDID_MEDIA_VIDEO_PLAY:
+		case UIID_WNDID_MEDIA_FAIL:
 		{
 			m_MediaView.MediaOnClick(pUI,nWndId,nCtrlId,nBtState);
 		}

@@ -1966,6 +1966,14 @@ void MediaView::MediaUpdateHomeContenInfo(long nWndId,const int nCtrlId, const i
 			}
 		}
 		break;
+		case UIID_WNDID_MEDIA_FAIL:
+		{
+			if(UIID_PUBLIC_CLOSE_BIN == nCtrlId)
+			{
+				GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+			}
+		}
+		break;
 		default:
 		break;
 	}
@@ -2367,6 +2375,15 @@ void MediaView::OnUpdateUI_AudioList()
 
 	m_bAudioList_Update = true;
 	m_bVideoList_Update = false;
+
+	// 音频标签下没有音频：显示 12 号 No Media Files 提示页
+	if(0 == nCount)
+	{
+		if(UIID_WNDID_MEDIA_FAIL != GetCurrWnd())
+		{
+			GetViewBase()->ShowWnd(UIID_WNDID_MEDIA_FAIL, true);
+		}
+	}
 }
 
 void MediaView::OnUpdateUI_VideoList()
@@ -2419,6 +2436,15 @@ void MediaView::OnUpdateUI_VideoList()
 
 	m_bAudioList_Update = false;
 	m_bVideoList_Update = true;
+
+	// 视频标签下没有视频：显示 12 号 No Media Files 提示页
+	if(0 == nCount)
+	{
+		if(UIID_WNDID_MEDIA_FAIL != GetCurrWnd())
+		{
+			GetViewBase()->ShowWnd(UIID_WNDID_MEDIA_FAIL, true);
+		}
+	}
 }
 
 void MediaView::OnClick_Wnd_AudioList()
@@ -2562,6 +2588,14 @@ void MediaView::OnUpdateUI_Fail_Text()
 		if(m_bLoadFinish)
 		{
 			if((0 == m_FileList.GetAudioFileNum()) && (0 == m_FileList.GetVideoFileNum()))
+			{
+				nTextID = TEXT_USB_NO_FILE;
+			}
+			else if((0 == m_FileList.GetVideoFileNum()) && m_bVideoList_Update)
+			{
+				nTextID = TEXT_USB_NO_FILE;
+			}
+			else if((0 == m_FileList.GetAudioFileNum()) && m_bAudioList_Update)
 			{
 				nTextID = TEXT_USB_NO_FILE;
 			}
