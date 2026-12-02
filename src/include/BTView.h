@@ -133,6 +133,7 @@ private:
 	char m_InputKeyboard[TEXT_BUF_LEN];
 
 	int m_nBTAppType = 0;//1、音乐 2、电话
+	bool m_bBtConnectPending = false;
 	//bt phone
 	int m_nCallMuteMode = 0;
 	int m_nCallHandfreeMode = 0;

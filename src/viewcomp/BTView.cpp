@@ -45,6 +45,7 @@ BTView::BTView(ViewBase* p_ViewBase)
 	m_nPlayAudio_pos = 0;
 	m_nCurPlayStatus = 0;
 	m_nMemPairedWnd = 0;
+	m_bBtConnectPending = false;
 	memset(m_InputKeyboard,0,sizeof(m_InputKeyboard));
 	// TODO Auto-generated constructor stub
 	BTInitUpdateMsgMap();
@@ -162,6 +163,7 @@ void BTView::OnTimer(uint32_t id)
 
 void BTView::OnBtMusic_WinShow()
 {
+	m_bBtConnectPending = false;   //重新进入蓝牙页，允许重新发起连接
 	CUIWndMgrWrapper *pUIMgr = GetViewBase()->GetUIWndMgrWrapper();
 	if (nullptr == pUIMgr)
 	{
@@ -222,6 +224,7 @@ void BTView::OnBtMusic_WinShow()
 
 void BTView::OnBtCall_WinShow()
 {
+	m_bBtConnectPending = false;   //重新进入蓝牙页，允许重新发起连接
 	CUIWndMgrWrapper *pUIMgr = GetViewBase()->GetUIWndMgrWrapper();
 	if (nullptr == pUIMgr)
 	{
@@ -561,31 +564,43 @@ bool BTView::UpdateBTConnectSts(T_APP_MSG* msg)
 
 	if(2 == nBTConnectStatus)
 	{
+		m_bBtConnectPending = false;   //连上了，下一次点击可以再发起连接
+
 		HomeData &mHData = HomeData::GetInstance();
 		int nCurrWnd = mHData.GetCurrWnd();
+
+		int nTargetWnd = 0;
+		if(m_nBTAppType == 1)
+		{
+			nTargetWnd = UIID_WNDID_BT_MUSIC;
+		}
+		else if(m_nBTAppType == 2)
+		{
+			nTargetWnd = UIID_WNDID_BT_PHONE;
+		}
+
 		if((UIID_WNDID_BT_PHONE == nCurrWnd) || (UIID_WNDID_BT_MUSIC == nCurrWnd)
 			|| (UIID_WNDID_BT_PAIRREQ == nCurrWnd) || (UIID_WNDID_BT_PAIRLIST == nCurrWnd))
 		{
-			if(m_nBTAppType == 1)
+			if(0 == nTargetWnd)
 			{
-				GetViewBase()->ShowWnd(UIID_WNDID_BT_MUSIC, true);
+				if(nCurrWnd != UIID_WNDID_MAIN)
+				{
+					GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+				}
 			}
-			else if(m_nBTAppType == 2)
+			else if(nCurrWnd != nTargetWnd)   //已经在目标页就不再重复重建，避免连点闪页
 			{
-				GetViewBase()->ShowWnd(UIID_WNDID_BT_PHONE, true);
-			}
-			else
-			{
-				GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
+				GetViewBase()->ShowWnd(nTargetWnd, true);
 			}
 		}
 	}
-	else
+	else if(0 == nBTConnectStatus)   //只有真正断开才回未连接界面，连接中(1)不动
 	{
+		m_bBtConnectPending = false;
+
 		LOGDBG("BT disconnected, reset call UI, prev m_nCallStatus=%d", m_nCallStatus);
 		ResetCallUI();
-		//GetViewBase()->ShowWnd(UIID_WNDID_BT_PHONE, false);
-		//GetViewBase()->ShowWnd(UIID_WNDID_MAIN, true);
 		HomeData &mHData = HomeData::GetInstance();
 		int nCurrWnd = mHData.GetCurrWnd();
 		if (UIID_WNDID_BT_MUSIC == nCurrWnd)
@@ -806,34 +821,78 @@ void BTView::OnClick_BTPairedList(const int nCtrlId, const int nBtStat, const bo
 			int nCol = 0;
 
 			pBTList->GetCurSel(nLine,ItemData,nCol);
-			mData.GetBTPairedListInfo(tBTPairedList);  //历史列表获取
-			mData.GetBtBtDiscoverList(tBTDiscoverList); //添加列表获取
+			mData.GetBTPairedListInfo(tBTPairedList);    //历史列表
+			mData.GetBtBtDiscoverList(tBTDiscoverList);   //发现列表
 
-			//把历史列表的数据放到容器里
-			BtAddr nMacAddr[nLine] = {};
-			for(int j = 0; j < 6; j++)
-			{
-				nMacAddr[nLine].address[j] = tBTPairedList.BTCharAddr[nLine][j];
-			}
+			BtAddr tConnAddr;
+			memset(&tConnAddr,0,sizeof(tConnAddr));
 
 			if(nCtrlId == 1100)
 			{
-				LOGDBG("-----XSJXSJXSJ-----tBTDiscoverList.BTCharAddr[%d] = %02x:%02x:%02x:%02x:%02x:%02x",nLine,
-				tBTDiscoverList.BTCharAddr[nLine].address[0], tBTDiscoverList.BTCharAddr[nLine].address[1], tBTDiscoverList.BTCharAddr[nLine].address[2],
-				tBTDiscoverList.BTCharAddr[nLine].address[3], tBTDiscoverList.BTCharAddr[nLine].address[4], tBTDiscoverList.BTCharAddr[nLine].address[5]);
-				m_ViewController->SendWirelessPairInfo(WIRELESS_CMD_SET_INITIATIVE_PAIRING,IVI_BTCONNECT_CMD_CONNECT,nLine,tBTDiscoverList.BTCharAddr[nLine]); //发送发现列表配对请求 
+				//发现列表：BTCharAddr 是 BtAddr
+				if(nLine < 0 || nLine >= tBTDiscoverList.num)
+				{
+					LOGDBG("invalid discover line %d, num %d", nLine, tBTDiscoverList.num);
+					break;
+				}
+
+				memcpy(tConnAddr.address, tBTDiscoverList.BTCharAddr[nLine].address, 6);
+
+				LOGDBG("-----XSJXSJXSJ-----discover[%d] = %02x:%02x:%02x:%02x:%02x:%02x",nLine,
+					tConnAddr.address[0], tConnAddr.address[1], tConnAddr.address[2],
+					tConnAddr.address[3], tConnAddr.address[4], tConnAddr.address[5]);
 			}
-			else if(nCtrlId == 1300)
+			else
 			{
-				LOGDBG("-----XSJXSJXSJ-----tBTPairedList.BTCharAddr[%d] = %02x:%02x:%02x:%02x:%02x:%02x",nLine,
-				tBTPairedList.BTCharAddr[nLine][0], tBTPairedList.BTCharAddr[nLine][1], tBTPairedList.BTCharAddr[nLine][2],
-				tBTPairedList.BTCharAddr[nLine][3], tBTPairedList.BTCharAddr[nLine][4], tBTPairedList.BTCharAddr[nLine][5]);
-				m_ViewController->SendWirelessPairInfo(WIRELESS_CMD_SET_INITIATIVE_PAIRING,IVI_BTCONNECT_CMD_CONNECT,nLine,nMacAddr[nLine]); //发送历史列表配对请求
+				//历史列表：BTCharAddr 是 uint8_t[6]
+				if(nLine < 0 || nLine >= tBTPairedList.num)
+				{
+					LOGDBG("invalid paired line %d, num %d", nLine, tBTPairedList.num);
+					break;
+				}
+
+				memcpy(tConnAddr.address, tBTPairedList.BTCharAddr[nLine], 6);
+
+				LOGDBG("-----XSJXSJXSJ-----paired[%d] = %02x:%02x:%02x:%02x:%02x:%02x",nLine,
+					tConnAddr.address[0], tConnAddr.address[1], tConnAddr.address[2],
+					tConnAddr.address[3], tConnAddr.address[4], tConnAddr.address[5]);
 			}
-			
 
+			//点到的这台是否就是当前已连接的那台
+			int bAlreadyConnected = 0;
+			for(int i = 0; (i < tBTPairedList.num) && (i < BT_PAIREDLIST_MAX_MUN); i++)
+			{
+				if((2 == tBTPairedList.connState[i]) &&
+					(0 == memcmp(tBTPairedList.BTCharAddr[i], tConnAddr.address, 6)))
+				{
+					bAlreadyConnected = 1;
+					break;
+				}
+			}
 
+			if(bAlreadyConnected)
+			{
+				//已连接：再发连接请求会让协议栈踢链路重连，手机侧会看到断开
+				LOGDBG("line %d already connected, skip connect request", nLine);
+				if(1 == m_nBTAppType)
+				{
+					GetViewBase()->ShowWnd(UIID_WNDID_BT_MUSIC, true);
+				}
+				else if(2 == m_nBTAppType)
+				{
+					GetViewBase()->ShowWnd(UIID_WNDID_BT_PHONE, true);
+				}
+				break;
+			}
 
+			if(m_bBtConnectPending)
+			{
+				LOGDBG("connect request already pending, ignore this click");
+				break;
+			}
+
+			m_bBtConnectPending = true;
+			m_ViewController->SendWirelessPairInfo(WIRELESS_CMD_SET_INITIATIVE_PAIRING,IVI_BTCONNECT_CMD_CONNECT,nLine,tConnAddr); //发送配对/连接请求
 		}
 		break;
 		default:
