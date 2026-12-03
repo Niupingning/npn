@@ -560,7 +560,10 @@ bool BTView::UpdateBTConnectSts(T_APP_MSG* msg)
 	int nBTConnectStatus = 0;
 	nBTConnectStatus = mData.GetBtConnectStatus();
 
-	LOGDBG("-----BTConnectStatus=%d, m_nCallStatus=%d-----", nBTConnectStatus, m_nCallStatus);
+	int nPrevLink = m_nBTLinkLast;
+	m_nBTLinkLast = nBTConnectStatus;
+
+	LOGDBG("-----BTConnectStatus=%d, prev=%d, m_nCallStatus=%d-----", nBTConnectStatus, nPrevLink, m_nCallStatus);
 
 	if(2 == nBTConnectStatus)
 	{
@@ -595,7 +598,7 @@ bool BTView::UpdateBTConnectSts(T_APP_MSG* msg)
 			}
 		}
 	}
-	else if(0 == nBTConnectStatus)   //只有真正断开才回未连接界面，连接中(1)不动
+	else if((0 == nBTConnectStatus) || (2 == nPrevLink))   //真断开(0)，或"已连接(2)→非2"的掉线沿
 	{
 		m_bBtConnectPending = false;
 

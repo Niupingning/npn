@@ -138,6 +138,7 @@ private:
 	int m_nCallMuteMode = 0;
 	int m_nCallHandfreeMode = 0;
 	int m_nCallStatus = 0;
+	int m_nBTLinkLast = -1;	// 上一次的蓝牙连接状态，用于识别"2→非2"的掉线沿
 	int m_nTabStatus = 0;	//0:dail button, 1: contacts, 2: call history
 };
  
