@@ -118,6 +118,7 @@ private:
 	bool UpdateBTCallHistoryClassInfo(int history_class);
 
 	void SetBtKeyboard(const bool Status);
+	void SetLeftBarTab(int nTab);        // 左栏页签高亮：0键盘 1通讯录 2通话记录
 
 private:
 	IVIController * m_ViewController;

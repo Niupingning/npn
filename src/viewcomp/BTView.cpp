@@ -1095,6 +1095,7 @@ void BTView::BTInitPhoneWorkWnd()
 			}
 		}
 
+		SetLeftBarTab(m_nTabStatus);        // 按上次页签摆正左栏高亮
 		pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_APPTOPBAR_DEVICENAME, bShowDevName);
 
 		if(strlen(bt_device_name) > 0)
@@ -1316,12 +1317,13 @@ void BTView::BTPhoneUpdateHomeContenInfo(long nWndId,const int nCtrlId, const in
 			//pUIMgr->GetUIAnalysisObj()->SetItemIcon(UIID_WNDID_BT_PHONE,UIID_BT_LEFTBAR_NUMKEYBOARD,326,ITEM_STATE_NORMAL);
 			//pUIMgr->GetUIAnalysisObj()->SetItemIcon(UIID_WNDID_BT_PHONE,UIID_BT_LEFTBAR_NUMKEYBOARD,326,ITEM_STATE_SELECTED);
 			int call_status = m_nCallStatus;
-			// 来电/通话页显示时收起拨号盘，避免键盘和整页通话界面重叠
-			bool bHideKeyboard = (call_status == BTCALL_STATE_INCOMING ||
-								  call_status == BTCALL_STATE_PRORESS  ||
-								  call_status == BTCALL_STATE_HOLD     ||
-								  call_status == BTCALL_STATE_PARTIALHOLD);
-			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,!bHideKeyboard);
+			// 通话相关页面里键盘常显，只把拨打键藏起来
+			bool bHideDialBtn = (call_status == BTCALL_STATE_INCOMING ||
+								 call_status == BTCALL_STATE_PRORESS  ||
+								 call_status == BTCALL_STATE_HOLD     ||
+								 call_status == BTCALL_STATE_PARTIALHOLD);
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,true);
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_DIALBUTTON,!bHideDialBtn);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_APPTOPBAR_DEVICENAME,true);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ADDRESSBK_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLRECORD_ALL,false);
@@ -1341,6 +1343,7 @@ void BTView::BTPhoneUpdateHomeContenInfo(long nWndId,const int nCtrlId, const in
 					pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLING_ALL,true);
 					break;
 			}
+			SetLeftBarTab(0);
 			m_nTabStatus = 0;
 		}
 		break;
@@ -1359,6 +1362,7 @@ void BTView::BTPhoneUpdateHomeContenInfo(long nWndId,const int nCtrlId, const in
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_COMECALL_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLING_ALL,false);
+			SetLeftBarTab(1);
 			m_nTabStatus = 1;
 		}
 		break;
@@ -1377,6 +1381,7 @@ void BTView::BTPhoneUpdateHomeContenInfo(long nWndId,const int nCtrlId, const in
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_COMECALL_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLING_ALL,false);
+			SetLeftBarTab(2);
 			m_nTabStatus = 2;
 		}
 		break;
@@ -1617,6 +1622,7 @@ void BTView::ResetCallUI()
 	pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_ONDIALING_END,      false);
 	pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_KEYBOARD_ALL,        true);
 	pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE, UIID_BT_KEYBOARD_DIALBUTTON,  true);
+	SetLeftBarTab(0);
 
 	// 2) 视图状态复位
 	m_nCallStatus       = BTCALL_STATE_IDLE;
@@ -1631,6 +1637,35 @@ void BTView::ResetCallUI()
 	mData.ClearBTPhoneCallInfo();
 
 	LOGDBG("ResetCallUI done");
+}
+
+/* 左栏页签高亮：0=键盘 1=通讯录 2=通话记录 */
+void BTView::SetLeftBarTab(int nTab)
+{
+	CUIWndMgrWrapper *pUIMgr = GetViewBase()->GetUIWndMgrWrapper();
+	if (NULL == pUIMgr)
+	{
+		LOGERR("pUIMgr is NULL");
+		return;
+	}
+
+	pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_NUMKEYBOARD, ITEM_STATE_NORMAL);
+	pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_ADDRESSBOOK, ITEM_STATE_NORMAL);
+	pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_CALLRECORD,  ITEM_STATE_NORMAL);
+
+	switch(nTab)
+	{
+		case 1:
+			pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_ADDRESSBOOK, ITEM_STATE_SELECTED);
+			break;
+		case 2:
+			pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_CALLRECORD,  ITEM_STATE_SELECTED);
+			break;
+		case 0:
+		default:
+			pUIMgr->GetUIAnalysisObj()->SetItemState(UIID_WNDID_BT_PHONE, UIID_BT_LEFTBAR_NUMKEYBOARD, ITEM_STATE_SELECTED);
+			break;
+	}
 }
 
 bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
@@ -1702,10 +1737,15 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 
 	m_nCallStatus = call_status;
 	m_nTabStatus = 0;
+	SetLeftBarTab(0);
 	switch(call_status)
 	{
 		case BTCALL_STATE_IDLE:
-			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,true);
+			/* 挂断后清空输入框，避免通话中按过的数字残留 */
+			memset(m_InputKeyboard, 0, TEXT_BUF_LEN);
+			memset(strTempInput, 0, sizeof(strTempInput));
+			swprintf(strTempInput, TEXT_BUF_LEN, L"%s", m_InputKeyboard);
+			pUIMgr->GetUIAnalysisObj()->SetItemText(UIID_WNDID_BT_PHONE, UIID_BT_KEYBOARD_INPUTBLANK, strTempInput);
 //			sleep(1);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_COMECALL_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_ALL,false);
@@ -1718,7 +1758,7 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,false);
 			break;
         case BTCALL_STATE_INCOMING:		
-			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,false);
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,true);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLING_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_CALLRECORD_ALL,false);
@@ -1737,6 +1777,7 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 			}
 			break;
         case BTCALL_STATE_OUTGOING:
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,true);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_DIALBUTTON,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,false);
 
@@ -1764,6 +1805,8 @@ bool BTView::UpdateBTCallInfo(T_APP_MSG* msg)
 		case BTCALL_STATE_HOLD:
         case BTCALL_STATE_PARTIALHOLD:
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_COMECALL_ALL,false);
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_ALL,true);
+			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_KEYBOARD_DIALBUTTON,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_ALL,false);
 			pUIMgr->GetUIAnalysisObj()->ShowItem(UIID_WNDID_BT_PHONE,UIID_BT_ONDIALING_END,false);
 			//hide contact and call history tab
