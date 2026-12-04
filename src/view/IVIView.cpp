@@ -512,7 +512,10 @@ void IVIView::OnClick(CUIWndMng* pUI, long nWndId, long nCtrlId, int nBtState)
 
 					m_HomeView.KillTimer_AvmShow();
 
-					m_HomeView.OnStartAvm_View(0);
+					//杀掉 xcb_avm_app 并重置 m_bAvmStart：
+					//不杀进程会占着 surface/dmabuf 卡住 AA 渲染(黑屏)；
+					//不重置标志则下次点 AVM 起不来。
+					m_HomeView.StopAvmProcess();
 				}
 				/*
 				else if(UIID_AVM_3D == nCtrlId)
@@ -872,7 +875,13 @@ void IVIView::OnHandleKey(T_APP_MSG *msg)
 				//通知AA和CP在后台
 				m_ViewController->SendAndroidautoData(APP_APPSERVICE_OPENAA_TYPE,0);
 				m_ViewController->SendCarPlayData(APP_APPSERVICE_OPENCARPLAY_TYPE,0);
-				
+
+				if (UIID_WNDID_AVM == GetCurrWnd())
+				{
+					m_HomeView.KillTimer_AvmShow();
+					m_HomeView.StopAvmProcess();
+				}
+
 				//主界面
 				ShowWnd(UIID_WNDID_MAIN, true);
 			}

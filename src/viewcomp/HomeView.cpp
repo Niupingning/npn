@@ -707,6 +707,12 @@ void HomeView::OnStart_AVM()
 	system("/application/bin/start_avm.sh &");
 }
 
+void HomeView::StopAvmProcess()
+{
+	system("killall xcb_avm_app 2>/dev/null");
+	m_bAvmStart = false;
+}
+
 void HomeView::Set_AvmViewID(int nViewID)
 {
 	m_nCurAVM_View = nViewID;

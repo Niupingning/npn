@@ -66,6 +66,7 @@ public:
 	void KillTimer_LinkShowConfirm();
 	void OnStartAvm_View(int nView);
 	void OnStart_AVM();
+	void StopAvmProcess();   // 杀掉 xcb_avm_app 进程并重置 m_bAvmStart，下次进 AVM 会重新拉起
 
 	void Set_AvmViewID(int nViewID);
 	void Update_Avm_Icon();
